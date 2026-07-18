@@ -1,4 +1,4 @@
-# Deploying Infrared (containerized, multi-tenant)
+# Deploying containerized, multi-tenant Infrared
 
 This is the generic **container** stack: one small host runs Docker Compose with
 three services — a reverse proxy (Caddy), one multi-tenant Flask app, and one
