@@ -15,6 +15,7 @@ navbar = "navbar-dark"
 [solr]
 server = "http://localhost:8983"
 core = "blacklight-core"
+default_field = "all_text_timv"
 facet_limit = 40
 facet_mincount = 1
 

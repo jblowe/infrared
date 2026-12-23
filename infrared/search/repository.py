@@ -104,6 +104,45 @@ class SolrRepository:
             facets=self._build_facets(result.facets),
         )
 
+    def _suggest_fields(self) -> set[str]:
+        """Fields term-completion may target: the configured search + facet
+        fields, plus the core's catch-all ``default_field`` (used when "all
+        fields" is selected). Validating against this keeps ``field=`` from
+        pointing the facet query at an arbitrary Solr field."""
+        fields = {e.solr for e in (self.collection.view("search") or [])}
+        fields |= {e.solr for e in self.collection.facets}
+        fields.add(self.collection.solr.default_field)
+        return fields
+
+    def suggest(
+        self, field: str, prefix: str, *, limit: int = 10, mincount: int = 1
+    ) -> list[dict]:
+        """Prefix term-completion via ``facet.prefix`` on a single field.
+
+        Returns ``[{"value", "count"}]`` for indexed values starting with
+        *prefix*. Reuses the core's existing fields — no Solr-side config.
+        """
+        if field not in self._suggest_fields():
+            return []
+        params = {
+            "rows": 0,
+            "facet": "true",
+            "facet.field": field,
+            "facet.prefix": prefix,
+            "facet.limit": limit,
+            "facet.mincount": max(1, mincount),
+            "facet.sort": "count",
+        }
+        try:
+            result = self.client.search("*:*", **params)
+        except Exception:
+            return []
+        flat = (result.facets or {}).get("facet_fields", {}).get(field, [])
+        return [
+            {"value": flat[i], "count": flat[i + 1]}
+            for i in range(0, len(flat), 2)
+        ]
+
     def get(self, doc_id: str) -> dict | None:
         try:
             result = self.client.search(f'id:"{solr_escape(doc_id)}"', rows=1, fl="*")

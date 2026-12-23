@@ -39,6 +39,10 @@ class Solr(BaseModel):
 
     server: str = "http://localhost:8983"
     core: str
+    # Catch-all field searched when the user picks "Select…" (any field) in the
+    # search bar, and used as the /suggest fallback. Most cores copy everything
+    # into ``text``; others (e.g. Blacklight 9's ``all_text_timv``) differ.
+    default_field: str = "text"
     facet_limit: int = 100
     facet_mincount: int = 2
 

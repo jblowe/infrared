@@ -3,15 +3,16 @@
     <div class="row w-100 px-3 align-items-center g-2">
       <div class="col-sm-2">
         <select name="search_field" class="form-select">
-          <option value="text">Select…</option>
+          <option value="{{ collection.solr.default_field }}">Select…</option>
           {% for entry in collection.view('search') %}
             <option value="{{ entry.solr }}">{{ entry.label }}</option>
           {% endfor %}
         </select>
       </div>
-      <div class="col-sm-5">
-        <input name="search_value" type="text" class="form-control"
-               placeholder="Enter a few keywords..." aria-label="search">
+      <div class="col-sm-5 position-relative">
+        <input id="search_value" name="search_value" type="text" class="form-control"
+               placeholder="Enter a few keywords..." aria-label="search"
+               autocomplete="off" data-suggest-url="{{ url_for('suggest.suggest') }}">
       </div>
       <div class="col-sm-1">
         <button class="btn btn-sm btn-primary form-control" type="submit">

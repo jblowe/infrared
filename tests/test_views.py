@@ -120,9 +120,78 @@ def test_about_content_is_per_core():
 
 
 def test_about_falls_back_to_default_when_no_core_file():
-    # 'marc' has no about/marc.html, so about/default.html is used.
+    # A core with no about/<core>.html gets about/default.html. Driven with a
+    # synthetic core name so it doesn't depend on which cores ship About files.
+    from flask import g
+
+    from infrared.views.catalog import _about_html
+
+    app = create_app(core="tap")
+    with app.test_request_context("/about"):
+        g.core = "no-such-core"
+        html = str(_about_html())
+    assert "About this collection" in html  # from about/default.html
+
+
+def test_about_uses_core_file_when_present():
+    # 'marc' ships about/marc.html (the Blacklight demo page), used instead of
+    # the default.
     html = _html("/about", core="marc")
-    assert "About this collection" in html
+    assert "About this collection" not in html  # not the default fragment
+    assert "Blacklight" in html                 # marc-specific content
+
+
+def test_suggest_empty_query_returns_empty():
+    # No prefix -> no Solr call, empty list.
+    resp = _client(core="tap").get("/suggest?q=&field=text")
+    assert resp.get_json() == []
+
+
+def test_suggest_rejects_unconfigured_field():
+    # A field outside the core's search/facet allowlist yields [] (guards
+    # against pointing the facet query at an arbitrary Solr field).
+    resp = _client(core="tap").get("/suggest?q=ab&field=totally_made_up")
+    assert resp.get_json() == []
+
+
+# --- per-core default search field ([solr] default_field) -------------------
+
+def test_default_field_defaults_to_text():
+    from infrared.config.loader import load_collection
+
+    assert load_collection("tap").solr.default_field == "text"
+
+
+def test_default_field_configured_per_core():
+    from infrared.config.loader import load_collection
+
+    assert load_collection("marc").solr.default_field == "all_text_timv"
+
+
+def test_searchbar_any_field_option_uses_default_field():
+    # The "Select…" (any field) option submits the core's catch-all field.
+    assert '<option value="all_text_timv">Select…' in _html("/", core="marc")
+    assert '<option value="text">Select…' in _html("/", core="tap")
+
+
+def test_suggest_allowlist_includes_default_field():
+    app = create_app(core="marc")
+    allowed = app.config["REPOSITORIES"]["marc"]._suggest_fields()
+    assert "all_text_timv" in allowed
+    assert "text" not in allowed  # marc has no "text" field to complete against
+
+
+def test_suggest_without_field_uses_default_field():
+    app = create_app(core="marc")
+    seen = {}
+
+    def fake_suggest(field, prefix, **kw):
+        seen["field"], seen["prefix"] = field, prefix
+        return []
+
+    app.config["REPOSITORIES"]["marc"].suggest = fake_suggest
+    app.test_client().get("/suggest?q=hist")
+    assert seen == {"field": "all_text_timv", "prefix": "hist"}
 
 
 def test_search_with_query_does_not_show_about():
