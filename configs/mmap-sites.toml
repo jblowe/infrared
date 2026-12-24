@@ -28,7 +28,7 @@ sort = [
 
 [views]
 search = [
-  { solr = "siteid_s", label = "ID" },
+  { solr = "id", label = "ID" },
   { solr = "site_name_txt", label = "Site Name" },
   { solr = "site_date_s", label = "Date Discovered" },
 ]
@@ -88,7 +88,6 @@ facets = [
 ]
 list = [
   { solr = "id", label = "id" },
-  { solr = "siteid_s", label = "siteid" },
   { solr = "site_num_s", label = "site num" },
   { solr = "site_name_s", label = "site name" },
   { solr = "site_short_s", label = "short site name" },
@@ -168,7 +167,6 @@ gallery = [
 ]
 full = [
   { solr = "id", label = "id" },
-  { solr = "siteid_s", label = "siteid" },
   { solr = "site_num_s", label = "site num" },
   { solr = "site_name_s", label = "site name" },
   { solr = "site_short_s", label = "short site name" },
