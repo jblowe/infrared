@@ -3,7 +3,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flask import Blueprint, abort, current_app, g, render_template, request
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    g,
+    render_template,
+    request,
+    send_from_directory,
+)
 from markupsafe import Markup
 
 from ..search.request import SearchRequest
@@ -98,6 +106,19 @@ def record(doc_id):
     if document is None:
         abort(404)
     return render_template("record.html", document=document)
+
+
+@bp.get("/favicon.ico")
+def favicon():
+    """The current core's tab icon, for clients that ask for /favicon.ico
+    directly (the page itself points at it via <link rel="icon">). Falls back
+    to the shared icon if the core has none or its file is missing."""
+    collection = _collection()
+    images = Path(current_app.static_folder) / "images"
+    name = collection.site.favicon if collection and collection.site.favicon else ""
+    if not name or not (images / name).is_file():
+        name = "favicon.ico"
+    return send_from_directory(images, name)
 
 
 @bp.get("/healthz")

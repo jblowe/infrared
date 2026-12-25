@@ -12,6 +12,7 @@ citation = "STEDT, University of California, Berkeley"
 # text and the tbdb-logo.png. banner_color (orange, the theme's $bg-dark) still
 # themes the buttons; navbar_color overrides just the navbar background to white.
 logo = "tbdb-logo.png"
+favicon = "tbdb-favicon.ico"
 banner_color = "#ffa500"
 secondary_color = "#2e2d29"
 navbar_color = "#ffffff"

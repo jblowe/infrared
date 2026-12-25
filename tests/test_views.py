@@ -365,3 +365,49 @@ def test_list_row_number_links_to_record():
     html = _html("/search?view=list&DTYPE_ss=images")
     assert 'class="row-num"' in html
     assert "/record/" in html
+
+
+# --- per-core favicon ([site] favicon) ---------------------------------------
+
+def test_favicon_defaults_to_shared_icon():
+    from infrared.config.models import Site
+
+    assert Site(title="x").favicon == ""  # empty -> static/images/favicon.ico
+
+
+def test_page_links_each_cores_own_favicon():
+    assert "images/tbdb-favicon.ico" in _html("/", core="tbdb")
+    assert "images/tap-favicon.ico" in _html("/", core="tap")
+
+
+def test_favicon_route_serves_current_cores_icon():
+    from pathlib import Path
+
+    resp = _client(core="tbdb").get("/favicon.ico")
+    assert resp.status_code == 200
+    assert resp.mimetype.startswith("image/")
+    expected = (Path(__file__).resolve().parents[1] / "static/images/tbdb-favicon.ico").read_bytes()
+    assert resp.data == expected
+
+
+def test_favicon_route_falls_back_to_shared_icon_when_file_missing():
+    from pathlib import Path
+
+    app = create_app(core="tap")
+    app.config["COLLECTIONS"]["tap"].site.favicon = "no-such-icon.ico"
+    resp = app.test_client().get("/favicon.ico")
+    shared = (Path(__file__).resolve().parents[1] / "static/images/favicon.ico").read_bytes()
+    assert resp.status_code == 200 and resp.data == shared
+
+
+def test_every_configured_favicon_file_exists():
+    from pathlib import Path
+
+    from infrared.config.loader import available_cores, load_collection
+
+    images = Path(__file__).resolve().parents[1] / "static/images"
+    for core in available_cores():
+        if core == "sites":
+            continue
+        name = load_collection(core).site.favicon
+        assert not name or (images / name).is_file(), f"{core}: missing static/images/{name}"

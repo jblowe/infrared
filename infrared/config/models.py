@@ -28,6 +28,9 @@ class Site(BaseModel):
     banner: str = ""
     citation: str = ""
     logo: str = ""
+    # Browser-tab icon, a file under static/images/. Empty = the shared
+    # static/images/favicon.ico.
+    favicon: str = ""
     banner_color: str = ""
     secondary_color: str = ""
     navbar_color: str = ""  # navbar background; falls back to banner_color

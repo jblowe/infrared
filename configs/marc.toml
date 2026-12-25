@@ -5,6 +5,7 @@ title = "Blacklight MARC"
 banner = "Blacklight MARC"
 citation = "Lowe, et al. 2025"
 logo = "icon.svg"
+favicon = "marc-favicon.ico"
 # Standard Bootstrap "link blue" buttons, as on the Blacklight demo. The black
 # masthead is kept via navbar_color (banner_color now only themes the buttons).
 banner_color = "#0d6efd"
