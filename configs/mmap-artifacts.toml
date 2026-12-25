@@ -73,7 +73,6 @@ search = [
   { solr = "date_last_modified_txt", label = "Date Last Modified" },
 ]
 facets = [
-  { solr = "record_status_s", label = "Record Status" },
   { solr = "site_name_s", label = "Site Name" },
   { solr = "date_discovered_s", label = "Date Discovered" },
   { solr = "bag_id_s", label = "Bag ID" },
@@ -88,6 +87,7 @@ facets = [
   { solr = "feano_s", label = "Feano" },
   { solr = "featype_s", label = "Featype" },
   { solr = "flag_for_check_s", label = "Flag For Check" },
+  { solr = "record_status_s", label = "Record Status" },
   { solr = "analystype_s", label = "Analysis Type" },
   { solr = "alloy_s", label = "Alloy" },
   { solr = "lankton_type_s", label = "Lankton Type" },
